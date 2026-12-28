@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ບັນທຶກຄວາມຝັນ & ເລກເດັດ</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Lao -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        lao: ['"Noto Sans Lao"', 'sans-serif'],
+                    },
+                    colors: {
+                        mystic: {
+                            950: '#0f172a',
+                            900: '#1e1b4b',
+                            800: '#312e81',
+                            700: '#4338ca',
+                            600: '#4f46e5',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans Lao', sans-serif;
+            background-color: #f1f5f9;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-mystic-950 via-mystic-900 to-mystic-800 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-md shadow-amber-500/20 text-mystic-950 text-xl">
+                    <i class="fa-solid fa-moon"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+                        ບັນທຶກຄວາມຝັນ &amp; ເລກເດັດ
+                    </h1>
+                    <p class="text-xs sm:text-sm text-indigo-200">ຕິດຕາມຄວາມຝັນກ່ອນເລກອອກ ແລະ ວິເຄາະຄວາມກ່ຽວຂ້ອງ</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="openDictionaryModal()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/30 text-sm font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>ຕຳລາທຳນາຍຝັນ</span>
+                </button>
+                <button onclick="scrollToForm()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-500 hover:to-gold-600 text-mystic-950 text-sm font-bold shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>ບັນທຶກໃໝ່</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+
+        <!-- Toast Notification -->
+        <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+            <div class="bg-mystic-900 text-white px-4 py-3 rounded-xl shadow-xl border border-indigo-700/50 flex items-center gap-3 text-sm">
+                <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+                <span id="toast-message">ສຳເລັດແລ້ວ</span>
+            </div>
+        </div>
+
+        <!-- 1. Dashboard Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <!-- Total Dreams -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-cloud-moon"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm text-slate-500 truncate">ຄວາມຝັນທັງໝົດ</p>
+                    <p id="stat-total" class="text-2xl font-bold text-slate-900 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Matches / Hits -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm text-slate-500 truncate">ຄັ້ງທີ່ຖືກ/ກ່ຽວຂ້ອງ</p>
+                    <p id="stat-hits" class="text-2xl font-bold text-amber-600 mt-0.5">0</p>
+                </div>
+            </div>
+
+            <!-- Hit Rate -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-chart-line"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm text-slate-500 truncate">ອັດຕາຄວາມແມ່ນຍຳ</p>
+                    <p id="stat-rate" class="text-2xl font-bold text-emerald-600 mt-0.5">0%</p>
+                </div>
+            </div>
+
+            <!-- Top Symbol -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl shrink-0">
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs sm:text-sm text-slate-500 truncate">ຝັນເຫັນເລື້ອຍສຸດ</p>
+                    <p id="stat-top-symbol" class="text-lg sm:text-xl font-bold text-purple-700 mt-0.5 truncate">-</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Grid: Form & History -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- 2. Add / Edit Dream Form -->
+            <section id="form-section" class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <div class="bg-slate-50 border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+                    <h2 id="form-title" class="font-bold text-mystic-900 flex items-center gap-2 text-base">
+                        <i class="fa-solid fa-pen-to-square text-indigo-600"></i>
+                        <span>ບັນທຶກຄວາມຝັນໃໝ່</span>
+                    </h2>
+                    <button id="cancel-edit-btn" onclick="resetForm()" class="hidden text-xs text-rose-600 hover:text-rose-700 font-medium px-2 py-1 rounded-lg hover:bg-rose-50 transition">
+                        ຍົກເລີກແກ້ໄຂ
+                    </button>
+                </div>
+
+                <form id="dream-form" onsubmit="handleFormSubmit(event)" class="p-5 space-y-4">
+                    <input type="hidden" id="entry-id">
+
+                    <!-- Date -->
+                    <div>
+                        <label for="dream-date" class="block text-sm font-medium text-slate-700 mb-1">
+                            ວັນທີ (ມື້ຝັນ / ມື້ເລກອອກ) <span class="text-rose-500">*</span>
+                        </label>
+                        <input type="date" id="dream-date" required
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-slate-50/50">
+                    </div>
+
+                    <!-- Dream Description -->
+                    <div>
+                        <label for="dream-desc" class="block text-sm font-medium text-slate-700 mb-1">
+                            ລາຍລະອຽດຄວາມຝັນ <span class="text-rose-500">*</span>
+                        </label>
+                        <textarea id="dream-desc" rows="3" required placeholder="ເຊັ່ນ: ຝັນເຫັນງູເຫຼືອມໃຫຍ່ 2 ໂຕ ມາພັນຢູ່ໜ້າບ້ານ..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-slate-50/50"></textarea>
+                    </div>
+
+                    <!-- Key Symbols / Tags -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label for="dream-symbols" class="block text-sm font-medium text-slate-700">
+                                ສັນຍາລັກຫຼັກ / ຄຳສຳຄັນ
+                            </label>
+                            <button type="button" onclick="openDictionaryModal()" class="text-xs text-indigo-600 hover:underline flex items-center gap-1">
+                                <i class="fa-solid fa-book"></i> ເບິ່ງຕຳລາ
+                            </button>
+                        </div>
+                        <input type="text" id="dream-symbols" placeholder="ຂັ້ນດ້ວຍເຄື່ອງໝາຍຈຸດ ເຊັ່ນ: ງູ, ນ້ຳ, ບ້ານ"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-slate-50/50">
+                        <!-- Quick Tag Chips -->
+                        <div class="flex flex-wrap gap-1.5 mt-2">
+                            <button type="button" onclick="addQuickTag('ງູ', '52, 56')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">🐍 ງູ</button>
+                            <button type="button" onclick="addQuickTag('ນ້ຳ', '22, 20')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">💧 ນ້ຳ</button>
+                            <button type="button" onclick="addQuickTag('ຄົນຕາຍ', '04, 40')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">🕯️ ຄົນຕາຍ</button>
+                            <button type="button" onclick="addQuickTag('ປາ', '81, 88')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">🐟 ປາ</button>
+                            <button type="button" onclick="addQuickTag('ລົດ', '40, 44')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">🚗 ລົດ</button>
+                            <button type="button" onclick="addQuickTag('ໄຟ', '17, 71')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">🔥 ໄຟ</button>
+                            <button type="button" onclick="addQuickTag('ເງິນ', '36, 63')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">💰 ເງິນ</button>
+                            <button type="button" onclick="addQuickTag('ເດັກນ້ອຍ', '13, 31')" class="text-xs px-2.5 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 hover:text-indigo-700 text-slate-600 transition border border-slate-200">👶 ເດັກນ້ອຍ</button>
+                        </div>
+                    </div>
+
+                    <!-- Numbers Grid -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="predicted-num" class="block text-sm font-medium text-slate-700 mb-1">
+                                ເລກທີ່ຕີໄດ້
+                            </label>
+                            <input type="text" id="predicted-num" placeholder="ເຊັ່ນ: 52, 562"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-semibold text-indigo-700 bg-indigo-50/30">
+                        </div>
+                        <div>
+                            <label for="actual-num" class="block text-sm font-medium text-slate-700 mb-1">
+                                ຜົນເລກອອກຈິງ
+                            </label>
+                            <input type="text" id="actual-num" placeholder="ເຊັ່ນ: 52 ຫຼື 123452"
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none text-sm font-semibold text-amber-700 bg-amber-50/30">
+                        </div>
+                    </div>
+
+                    <!-- Correlation / Match Level -->
+                    <div>
+                        <label for="match-level" class="block text-sm font-medium text-slate-700 mb-1">
+                            ລະດັບຄວາມກ່ຽວຂ້ອງ
+                        </label>
+                        <select id="match-level" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-white">
+                            <option value="direct">🎯 ຖືກຕົງໆ (Direct Hit)</option>
+                            <option value="reverse">🔄 ຖືກກັບ/ໂຕດ (Reverse/Permutation Hit)</option>
+                            <option value="indirect">✨ ໃກ້ຄຽງ/ຕີເຂົ້າກັນໄດ້ (Indirect/Related)</option>
+                            <option value="none" selected>➖ ບໍ່ກ່ຽວຂ້ອງ (No Match)</option>
+                        </select>
+                    </div>
+
+                    <!-- Connection Notes -->
+                    <div>
+                        <label for="dream-notes" class="block text-sm font-medium text-slate-700 mb-1">
+                            ບັນທຶກຄວາມກ່ຽວຂ້ອງ
+                        </label>
+                        <textarea id="dream-notes" rows="2" placeholder="ເຊັ່ນ: ຝັນເຫັນງູ 2 ໂຕ ຕີເປັນ 52, ເລກອອກ 52 ຕົງໆ..."
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-slate-50/50"></textarea>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="submit-btn"
+                        class="w-full py-3 rounded-xl bg-gradient-to-r from-mystic-900 to-indigo-700 hover:from-mystic-800 hover:to-indigo-600 text-white font-bold shadow-md shadow-indigo-900/20 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>ບັນທຶກຄວາມຝັນ</span>
+                    </button>
+                </form>
+
+                <!-- Data Backup Bar -->
+                <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-database text-slate-400"></i> ສຳຮອງຂໍ້ມູນ:
+                    </span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="exportJSON()" class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition flex items-center gap-1">
+                            <i class="fa-solid fa-download"></i> JSON
+                        </button>
+                        <button onclick="exportCSV()" class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition flex items-center gap-1">
+                            <i class="fa-solid fa-file-csv"></i> CSV
+                        </button>
+                        <label class="text-xs px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium transition flex items-center gap-1 cursor-pointer">
+                            <i class="fa-solid fa-upload"></i> ນຳເຂົ້າ
+                            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Dream History & Search/Filter -->
+            <section class="lg:col-span-7 space-y-4">
+                <!-- Search & Filter Card -->
+                <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="search-input" oninput="renderDreams()" placeholder="ຄົ້ນຫາຄວາມຝັນ, ສັນຍາລັກ, ຫຼື ຕົວເລກ..."
+                                class="w-full pl-9 pr-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm bg-slate-50/50">
+                        </div>
+                        <select id="filter-match" onchange="renderDreams()" class="px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white sm:w-52">
+                            <option value="all">ທຸກລະດັບຄວາມກ່ຽວຂ້ອງ</option>
+                            <option value="direct">🎯 ຖືກຕົງໆ</option>
+                            <option value="reverse">🔄 ຖືກກັບ/ໂຕດ</option>
+                            <option value="indirect">✨ ໃກ້ຄຽງ/ຕີເຂົ້າກັນໄດ້</option>
+                            <option value="none">➖ ບໍ່ກ່ຽວຂ້ອງ</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Dream Cards List -->
+                <div id="dreams-list" class="space-y-3.5">
+                    <!-- Dynamic cards inserted by JS -->
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden bg-white rounded-2xl p-10 text-center border border-dashed border-slate-300">
+                    <div class="w-16 h-16 rounded-full bg-indigo-50 text-indigo-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-moon"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-700 text-base">ບໍ່ພົບຂໍ້ມູນຄວາມຝັນ</h3>
+                    <p class="text-sm text-slate-500 mt-1">ລອງປ່ຽນຄຳຄົ້ນຫາ ຫຼື ເພີ່ມບັນທຶກຄວາມຝັນໃໝ່ຂອງທ່ານທາງດ້ານຊ້າຍ.</p>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-10 py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        <p>© <span id="current-year"></span> ບັນທຶກຄວາມຝັນ &amp; ເລກເດັດ — ຂໍ້ມູນທັງໝົດຖືກບັນທຶກໄວ້ໃນເຄື່ອງຂອງທ່ານ (LocalStorage)</p>
+    </footer>
+
+    <!-- 4. Lao Dream Dictionary Modal -->
+    <div id="dict-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-mystic-950/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden fade-in">
+            <div class="bg-gradient-to-r from-mystic-900 to-indigo-800 text-white px-5 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-amber-400 text-lg"></i>
+                    <div>
+                        <h3 class="font-bold text-base sm:text-lg">ຕຳລາທຳນາຍຝັນເບື້ອງຕົ້ນ</h3>
+                        <p class="text-xs text-indigo-200">ກົດທີ່ລາຍການເພື່ອເພີ່ມສັນຍາລັກ ແລະ ເລກເດັດລົງໃນແບບຟອມ</p>
+                    </div>
+                </div>
+                <button onclick="closeDictionaryModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3" id="dictionary-grid">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-mystic-950/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center fade-in">
+            <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="font-bold text-lg text-slate-900">ຢືນຢັນການລຶບ?</h3>
+            <p class="text-sm text-slate-500 mt-1">ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການລຶບບັນທຶກຄວາມຝັນນີ້? ການກະທຳນີ້ບໍ່ສາມາດກູ້ຄືນໄດ້.</p>
+            <div class="flex items-center gap-2.5 mt-5">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition text-sm">
+                    ຍົກເລີກ
+                </button>
+                <button id="confirm-delete-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition text-sm">
+                    ລຶບຂໍ້ມູນ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'lao_dream_lottery_records_v1';
+
+        // Built-in Lao Dream Dictionary
+        const dreamDictionary = [
+            { icon: '🐍', name: 'ງູ', desc: 'ງູໃຫຍ່, ງູເຫຼືອມ, ງູກັດ', digits: '5, 6', nums: '52, 56, 65' },
+            { icon: '🐟', name: 'ປາ', desc: 'ຈັບປາ, ປາຄໍ່, ປາໄຫຼ', digits: '8', nums: '81, 88, 82' },
+            { icon: '💧', name: 'ນ້ຳ', desc: 'ນ້ຳຖ້ວມ, ລອຍນ້ຳ, ຝົນຕົກ', digits: '2', nums: '22, 20, 02' },
+            { icon: '🚗', name: 'ລົດ', desc: 'ຂັບລົດ, ລົດຕຳ, ຊື້ລົດໃໝ່', digits: '4', nums: '40, 44, 47' },
+            { icon: '🕯️', name: 'ຄົນຕາຍ', desc: 'ຍາດພີ່ນ້ອງທີ່ລ່ວງລັບ, ສົບ', digits: '0, 4', nums: '04, 40, 00' },
+            { icon: '🔥', name: 'ໄຟ', desc: 'ໄຟໄໝ້ບ້ານ, ແສງໄຟ, ຈູດໄຟ', digits: '1, 7', nums: '17, 71, 47' },
+            { icon: '💰', name: 'ເງິນ', desc: 'ເກັບໄດ້ເງິນ, ນັບເງິນ, ຄຳ', digits: '3, 6', nums: '36, 63, 66' },
+            { icon: '👶', name: 'ເດັກນ້ອຍ', desc: 'ອຸ້ມເດັກ, ເດັກຮ້ອງໄຫ້, ລູກ', digits: '1, 3', nums: '13, 31, 17' },
+            { icon: '🐘', name: 'ຊ້າງ', desc: 'ຂີ່ຊ້າງ, ຊ້າງເຜືອກ, ຊ້າງປ່າ', digits: '9', nums: '90, 91, 99' },
+            { icon: '🐕', name: 'ໝາ', desc: 'ໝາກັດ, ໝາເຫົ່າ, ລູກໝາ', digits: '1, 9', nums: '11, 19, 91' }
+        ];
+
+        // Realistic initial sample data in Lao
+        const sampleData = [
+            {
+                id: 'sample-1',
+                date: '2026-12-25',
+                desc: 'ຝັນເຫັນງູເຫຼືອມໃຫຍ່ 2 ໂຕ ເລືອເຂົ້າມາໃນເຮືອນ ແຕ່ບໍ່ໄດ້ກັດ.',
+                symbols: ['ງູ', 'ບ້ານ'],
+                predicted: '52, 56',
+                actual: '52',
+                matchLevel: 'direct',
+                notes: 'ຝັນເຫັນງູ (5) 2 ໂຕ ຕີເປັນ 52, ເລກອອກ 52 ຕົງໆ!'
+            },
+            {
+                id: 'sample-2',
+                date: '2026-12-21',
+                desc: 'ຝັນວ່າໄປຕຶກເບັດຢູ່ຫ້ວຍ ໄດ້ປາຄໍ່ໂຕໃຫຍ່ຫຼາຍ 1 ໂຕ.',
+                symbols: ['ປາ', 'ນ້ຳ'],
+                predicted: '81, 82',
+                actual: '18',
+                matchLevel: 'reverse',
+                notes: 'ປາ (8) 1 ໂຕ (1) ຕີເປັນ 81, ເລກອອກໂຕກັບ 18.'
+            },
+            {
+                id: 'sample-3',
+                date: '2026-12-18',
+                desc: 'ຝັນເຫັນລົດໃຫຍ່ສີຂາວຂັບຜ່ານໜ້າບ້ານ ແລ້ວນ້ຳຝົນຕົກໜັກ.',
+                symbols: ['ລົດ', 'ນ້ຳ'],
+                predicted: '40, 24',
+                actual: '93',
+                matchLevel: 'none',
+                notes: 'ບໍ່ເຂົ້າເປົ້າໝາຍ ອາດຈະເປັນຍ້ອນຄິດຫຼາຍກ່ອນນອນ.'
+            }
+        ];
+
+        let dreams = [];
+        let pendingDeleteId = null;
+
+        // Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            document.getElementById('dream-date').value = new Date().toISOString().split('T')[0];
+            loadDreams();
+            renderDictionary();
+            renderDreams();
+            updateStats();
+        });
+
+        function loadDreams() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    dreams = JSON.parse(raw);
+                } else {
+                    dreams = [...sampleData];
+                    saveDreams();
+                }
+            } catch (e) {
+                console.error('Error loading localStorage:', e);
+                dreams = [...sampleData];
+            }
+        }
+
+        function saveDreams() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(dreams));
+        }
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            toastMsg.textContent = msg;
+            toastIcon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-base'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Stats Calculation
+        function updateStats() {
+            const total = dreams.length;
+            const hits = dreams.filter(d => ['direct', 'reverse', 'indirect'].includes(d.matchLevel)).length;
+            const rate = total > 0 ? Math.round((hits / total) * 100) : 0;
+
+            const symbolCounts = {};
+            dreams.forEach(d => {
+                (d.symbols || []).forEach(sym => {
+                    const clean = sym.trim();
+                    if (clean) symbolCounts[clean] = (symbolCounts[clean] || 0) + 1;
+                });
+            });
+
+            let topSymbol = '-';
+            let maxCount = 0;
+            for (const [sym, count] of Object.entries(symbolCounts)) {
+                if (count > maxCount) {
+                    maxCount = count;
+                    topSymbol = `${sym} (${count})`;
+                }
+            }
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-hits').textContent = hits;
+            document.getElementById('stat-rate').textContent = `${rate}%`;
+            document.getElementById('stat-top-symbol').textContent = topSymbol;
+        }
+
+        // Match Level Badge Helper
+        function getMatchBadge(level) {
+            const map = {
+                direct: { label: '🎯 ຖືກຕົງໆ', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' },
+                reverse: { label: '🔄 ຖືກກັບ/ໂຕດ', cls: 'bg-amber-100 text-amber-800 border-amber-200' },
+                indirect: { label: '✨ ໃກ້ຄຽງ/ຕີເຂົ້າກັນໄດ້', cls: 'bg-indigo-100 text-indigo-800 border-indigo-200' },
+                none: { label: '➖ ບໍ່ກ່ຽວຂ້ອງ', cls: 'bg-slate-100 text-slate-600 border-slate-200' }
+            };
+            const item = map[level] || map.none;
+            return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${item.cls}">${item.label}</span>`;
+        }
+
+        // Render Dream History Cards
+        function renderDreams() {
+            const listEl = document.getElementById('dreams-list');
+            const emptyEl = document.getElementById('empty-state');
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const filterMatch = document.getElementById('filter-match').value;
+
+            const filtered = dreams
+                .filter(d => {
+                    const matchFilter = filterMatch === 'all' || d.matchLevel === filterMatch;
+                    const haystack = [
+                        d.date,
+                        d.desc,
+                        (d.symbols || []).join(' '),
+                        d.predicted,
+                        d.actual,
+                        d.notes
+                    ].join(' ').toLowerCase();
+                    const matchSearch = !query || haystack.includes(query);
+                    return matchFilter && matchSearch;
+                })
+                .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = filtered.map(d => `
+                <article class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 hover:border-indigo-300 transition fade-in">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <div class="flex items-center gap-2 text-xs text-slate-500">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 font-medium text-slate-700 flex items-center gap-1.5">
+                                <i class="fa-regular fa-calendar"></i> ${formatDate(d.date)}
+                            </span>
+                            ${getMatchBadge(d.matchLevel)}
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="editDream('${d.id}')" title="ແກ້ໄຂ" class="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                                <i class="fa-solid fa-pen text-sm"></i>
+                            </button>
+                            <button onclick="openDeleteModal('${d.id}')" title="ລຶບ" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                <i class="fa-solid fa-trash text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-slate-800 text-sm sm:text-base leading-relaxed mb-3">${escapeHtml(d.desc)}</p>
+
+                    ${(d.symbols && d.symbols.length > 0) ? `
+                        <div class="flex flex-wrap gap-1.5 mb-3">
+                            ${d.symbols.map(s => `<span class="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">#${escapeHtml(s)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
+                        <div>
+                            <p class="text-[11px] text-slate-500">ເລກທີ່ຕີໄດ້</p>
+                            <p class="text-base font-bold text-indigo-700 mt-0.5">${escapeHtml(d.predicted || '-')}</p>
+                        </div>
+                        <div class="border-l border-slate-200 pl-3">
+                            <p class="text-[11px] text-slate-500">ຜົນເລກອອກຈິງ</p>
+                            <p class="text-base font-bold text-amber-600 mt-0.5">${escapeHtml(d.actual || '-')}</p>
+                        </div>
+                    </div>
+
+                    ${d.notes ? `
+                        <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs sm:text-sm text-slate-600 flex items-start gap-2">
+                            <i class="fa-solid fa-note-sticky text-amber-500 mt-0.5"></i>
+                            <span>${escapeHtml(d.notes)}</span>
+                        </div>
+                    ` : ''}
+                </article>
+            `).join('');
+        }
+
+        // Form Submit (Create or Update)
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('entry-id').value;
+            const symbolsRaw = document.getElementById('dream-symbols').value;
+            const symbols = symbolsRaw
+                .split(',')
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const entry = {
+                id: id || 'dream-' + Date.now(),
+                date: document.getElementById('dream-date').value,
+                desc: document.getElementById('dream-desc').value.trim(),
+                symbols,
+                predicted: document.getElementById('predicted-num').value.trim(),
+                actual: document.getElementById('actual-num').value.trim(),
+                matchLevel: document.getElementById('match-level').value,
+                notes: document.getElementById('dream-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = dreams.findIndex(d => d.id === id);
+                if (idx !== -1) dreams[idx] = entry;
+                showToast('ແກ້ໄຂບັນທຶກຄວາມຝັນສຳເລັດແລ້ວ');
+            } else {
+                dreams.unshift(entry);
+                showToast('ບັນທຶກຄວາມຝັນໃໝ່ສຳເລັດແລ້ວ');
+            }
+
+            saveDreams();
+            resetForm();
+            renderDreams();
+            updateStats();
+        }
+
+        function editDream(id) {
+            const d = dreams.find(item => item.id === id);
+            if (!d) return;
+            document.getElementById('entry-id').value = d.id;
+            document.getElementById('dream-date').value = d.date;
+            document.getElementById('dream-desc').value = d.desc;
+            document.getElementById('dream-symbols').value = (d.symbols || []).join(', ');
+            document.getElementById('predicted-num').value = d.predicted || '';
+            document.getElementById('actual-num').value = d.actual || '';
+            document.getElementById('match-level').value = d.matchLevel || 'none';
+            document.getElementById('dream-notes').value = d.notes || '';
+
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen text-amber-500"></i> <span>ແກ້ໄຂບັນທຶກຄວາມຝັນ</span>`;
+            document.getElementById('submit-btn').innerHTML = `<i class="fa-solid fa-check"></i> <span>ບັນທຶກການແກ້ໄຂ</span>`;
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            scrollToForm();
+        }
+
+        function resetForm() {
+            document.getElementById('dream-form').reset();
+            document.getElementById('entry-id').value = '';
+            document.getElementById('dream-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('form-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-600"></i> <span>ບັນທຶກຄວາມຝັນໃໝ່</span>`;
+            document.getElementById('submit-btn').innerHTML = `<i class="fa-solid fa-floppy-disk"></i> <span>ບັນທຶກຄວາມຝັນ</span>`;
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function scrollToForm() {
+            document.getElementById('form-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Quick Tag & Dictionary Integration
+        function addQuickTag(tag, suggestedNums = '') {
+            const symInput = document.getElementById('dream-symbols');
+            const current = symInput.value.split(',').map(s => s.trim()).filter(Boolean);
+            if (!current.includes(tag)) {
+                current.push(tag);
+                symInput.value = current.join(', ');
+            }
+            if (suggestedNums) {
+                const predInput = document.getElementById('predicted-num');
+                if (!predInput.value.trim()) {
+                    predInput.value = suggestedNums;
+                }
+            }
+            showToast(`ເພີ່ມ "${tag}" ລົງໃນແບບຟອມແລ້ວ`);
+        }
+
+        function renderDictionary() {
+            const grid = document.getElementById('dictionary-grid');
+            grid.innerHTML = dreamDictionary.map(item => `
+                <button type="button" onclick="selectFromDictionary('${item.name}', '${item.nums}')"
+                    class="text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/50 transition flex items-start gap-3">
+                    <span class="text-2xl shrink-0">${item.icon}</span>
+                    <div class="min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-slate-800">${item.name}</span>
+                            <span class="text-xs font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">ເລກ ${item.digits}</span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">${item.desc}</p>
+                        <p class="text-xs font-semibold text-indigo-700 mt-1">ເລກເດັດ: ${item.nums}</p>
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function selectFromDictionary(name, nums) {
+            addQuickTag(name, nums);
+            closeDictionaryModal();
+            scrollToForm();
+        }
+
+        function openDictionaryModal() {
+            const modal = document.getElementById('dict-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDictionaryModal() {
+            const modal = document.getElementById('dict-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Delete Modal
+        function openDeleteModal(id) {
+            pendingDeleteId = id;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('confirm-delete-btn').onclick = () => {
+                dreams = dreams.filter(d => d.id !== pendingDeleteId);
+                saveDreams();
+                renderDreams();
+                updateStats();
+                closeDeleteModal();
+                showToast('ລຶບບັນທຶກຄວາມຝັນແລ້ວ');
+            };
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('delete-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Export / Import
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(dreams, null, 2)], { type: 'application/json' });
+            downloadBlob(blob, `dream-lottery-backup-${new Date().toISOString().split('T')[0]}.json`);
+            showToast('ສົ່ງອອກໄຟລ໌ JSON ສຳເລັດແລ້ວ');
+        }
+
+        function exportCSV() {
+            const headers = ['ວັນທີ', 'ລາຍລະອຽດຄວາມຝັນ', 'ສັນຍາລັກ', 'ເລກທີ່ຕີໄດ້', 'ຜົນເລກອອກຈິງ', 'ລະດັບຄວາມກ່ຽວຂ້ອງ', 'ບັນທຶກ'];
+            const rows = dreams.map(d => [
+                d.date,
+                `"${(d.desc || '').replace(/"/g, '""')}"`,
+                `"${(d.symbols || []).join(', ')}"`,
+                `"${d.predicted || ''}"`,
+                `"${d.actual || ''}"`,
+                d.matchLevel,
+                `"${(d.notes || '').replace(/"/g, '""')}"`
+            ].join(','));
+            const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            downloadBlob(blob, `dream-lottery-${new Date().toISOString().split('T')[0]}.csv`);
+            showToast('ສົ່ງອອກໄຟລ໌ CSV ສຳເລັດແລ້ວ');
+        }
+
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                try {
+                    const imported = JSON.parse(event.target.result);
+                    if (Array.isArray(imported)) {
+                        dreams = imported;
+                        saveDreams();
+                        renderDreams();
+                        updateStats();
+                        showToast('ນຳເຂົ້າຂໍ້ມູນສຳເລັດແລ້ວ');
+                    } else {
+                        showToast('ຮູບແບບໄຟລ໌ JSON ບໍ່ຖືກຕ້ອງ', true);
+                    }
+                } catch (err) {
+                    showToast('ບໍ່ສາມາດອ່ານໄຟລ໌ໄດ້', true);
+                }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+        }
+
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Helpers
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const [y, m, d] = dateStr.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>
